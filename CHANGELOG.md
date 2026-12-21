@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.5.8](https://github.com/UpAssist/neos-frontendlogin/compare/8.5.7...8.5.8) (2026-12-21)
+
+
+### Bug Fixes
+
+* `frontenduser:create` gives the account the role passed with `--role`; it was ignored and every user got `UpAssist.Neos.FrontendLogin:User`. A role that does not exist is refused, closes [#1](https://github.com/UpAssist/neos-frontendlogin/issues/1)
+
 ### [8.5.7](https://github.com/UpAssist/neos-frontendlogin/compare/8.5.6...8.5.7) (2026-11-23)
 
 
