@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Cli\CommandController;
 use Neos\Flow\Cli\Exception\StopCommandException;
+use Neos\Flow\Security\Policy\PolicyService;
 use Neos\Neos\Domain\Exception;
 use Neos\Neos\Domain\Model\User;
 use Neos\Party\Domain\Model\ElectronicAddress;
@@ -36,14 +37,20 @@ class FrontendUserCommandController extends CommandController
     protected PasswordResetTokenRepository $passwordResetTokenRepository;
 
     /**
+     * @Flow\Inject
+     * @var PolicyService
+     */
+    protected PolicyService $policyService;
+
+    /**
      * Create a new "Frontend user"
      *
      * @param string $username The username of the user to be created, used as an account identifier for the newly created account
      * @param string $password Password of the user to be created
      * @param string $givenName First name of the user to be created
      * @param string $familyName Last name of the user to be created
-     * @param string $email
-     * @param string $role
+     * @param string $email Email address of the user to be created
+     * @param string $role Role identifier for the new account, e.g. "Vendor.Package:Customer"
      * @return void
      * @throws Exception
      * @throws StopCommandException
@@ -55,6 +62,10 @@ class FrontendUserCommandController extends CommandController
             $this->outputLine('The username "%s" is already in use', array($username));
             $this->quit(1);
         }
+        if (!$this->policyService->hasRole($role)) {
+            $this->outputLine('The role "%s" does not exist', [$role]);
+            $this->quit(1);
+        }
         $neosUser = new User();
         $name = new PersonName();
         $name->setFirstName($givenName);
@@ -64,6 +75,7 @@ class FrontendUserCommandController extends CommandController
         $newUser->setUser($neosUser);
         $newUser->setUsername($username);
         $newUser->setPassword($password);
+        $newUser->setRoleIdentifier($role);
         $emailAddress = new ElectronicAddress();
         $emailAddress->setIdentifier($email);
         $emailAddress->setType('Email');
